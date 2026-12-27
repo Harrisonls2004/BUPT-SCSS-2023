@@ -18,6 +18,7 @@
 <th colspan="2" scope="row">分数占比</th>
 <td>三次课下作业：合计50分。<br>期末论文：50分。</td>
 </tr>
+<tr><th colspan="2" scope="row">分数参考</th><td>96分（本人）。</td></tr>
 <tr>
 <th rowspan="1" scope="rowgroup">注意事项</th>
 <th scope="row">课程体验</th>

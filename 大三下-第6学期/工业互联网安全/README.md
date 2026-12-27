@@ -9,6 +9,7 @@
 <tr><th colspan="2" scope="row">老师</th><td>syj</td></tr>
 <tr><th colspan="2" scope="row">开设学期</th><td>大三下（第6学期）</td></tr>
 <tr><th colspan="2" scope="row">分数占比</th><td>实验60平时考勤20论文作业20</td></tr>
+<tr><th colspan="2" scope="row">分数参考</th><td>95-100分（其他同学反馈）。</td></tr>
 <tr>
 <th rowspan="2" scope="rowgroup">注意事项</th>
 <th scope="row">选课说明</th>

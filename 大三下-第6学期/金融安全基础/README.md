@@ -9,6 +9,7 @@
 <tr><th colspan="2" scope="row">老师</th><td>zsh</td></tr>
 <tr><th colspan="2" scope="row">开设学期</th><td>大三下（第6学期）</td></tr>
 <tr><th colspan="2" scope="row">分数占比</th><td>具体比例没记录。</td></tr>
+<tr><th colspan="2" scope="row">分数参考</th><td>90分左右或90分出头，给分不高。</td></tr>
 <tr>
 <th rowspan="2" scope="rowgroup">注意事项</th>
 <th scope="row">选课说明</th>

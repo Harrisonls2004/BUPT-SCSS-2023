@@ -18,6 +18,7 @@
 <th colspan="2" scope="row">分数占比</th>
 <td><p>平时考勤10平时作业10期中作业20期末60</p></td>
 </tr>
+<tr><th colspan="2" scope="row">分数参考</th><td>92分（本人）。</td></tr>
 <tr>
 <th rowspan="4" scope="rowgroup">注意事项</th>
 <th scope="row">学期变化与课堂安排</th>

@@ -18,6 +18,7 @@
 <th colspan="2" scope="row">分数占比</th>
 <td>考勤：20%。<br>期中作业：20%。<br>期末论文：60%。<br>需要注意，每年的期末要求可能不同。</td>
 </tr>
+<tr><th colspan="2" scope="row">分数参考</th><td>96分（本人）。</td></tr>
 <tr>
 <th rowspan="1" scope="rowgroup">注意事项</th>
 <th scope="row">课程体验</th>

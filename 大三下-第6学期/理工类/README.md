@@ -18,6 +18,7 @@
 <th colspan="2" scope="row">分数占比</th>
 <td>具体比例暂未记录；考核涉及小灵通分析作业、组队汇报及法规经济相关项目。</td>
 </tr>
+<tr><th colspan="2" scope="row">分数参考</th><td>两门课本人都是88分；组内负责汇报的同学拿了96分，其他同学都是88分左右。</td></tr>
 <tr>
 <th rowspan="1" scope="rowgroup">注意事项</th>
 <th scope="row">课程体验</th>

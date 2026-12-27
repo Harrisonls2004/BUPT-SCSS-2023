@@ -18,6 +18,7 @@
 <th colspan="2" scope="row">分数占比</th>
 <td><p>期末小论文70平时作业30</p></td>
 </tr>
+<tr><th colspan="2" scope="row">分数参考</th><td>94分（本人，每次都全程签到）。</td></tr>
 <tr>
 <th rowspan="3" scope="rowgroup">注意事项</th>
 <th scope="row">作业与论文</th>

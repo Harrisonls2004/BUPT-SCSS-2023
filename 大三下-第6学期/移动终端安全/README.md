@@ -18,6 +18,7 @@
 <th colspan="2" scope="row">分数占比</th>
 <td>具体比例暂未记录；平时包括考勤、课后实验与代码阅读报告，期末为实验四选二及论文调研。</td>
 </tr>
+<tr><th colspan="2" scope="row">分数参考</th><td>100分（本人）。</td></tr>
 <tr>
 <th rowspan="1" scope="rowgroup">注意事项</th>
 <th scope="row">课程体验</th>
