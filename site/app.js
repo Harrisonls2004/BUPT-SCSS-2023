@@ -95,19 +95,59 @@
   const fileMap = new Map(data.files.map((file) => [file.path, file]));
   const imageTypes = new Set(['PNG', 'JPG', 'JPEG', 'GIF', 'WEBP', 'AVIF', 'BMP', 'SVG']);
   const officeTypes = new Set(['DOC', 'DOCX', 'PPT', 'PPTX', 'XLS', 'XLSX']);
+  let pdfRequest = null;
+  let pdfObjectUrl = null;
+  function clearPdfPreview() {
+    if (pdfRequest) pdfRequest.abort();
+    pdfRequest = null;
+    $('#preview-content').replaceChildren();
+    if (pdfObjectUrl) URL.revokeObjectURL(pdfObjectUrl);
+    pdfObjectUrl = null;
+  }
+  $('#preview-dialog').addEventListener('close', clearPdfPreview);
+  async function loadPdfPreview(file) {
+    const controller = new AbortController();
+    pdfRequest = controller;
+    const content = $('#preview-content');
+    content.innerHTML = '<p role="status">正在加载 PDF，请稍候……</p>';
+    try {
+      const response = await fetch(fileUrl(file.path, true), {signal: controller.signal});
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const bytes = await response.arrayBuffer();
+      if (controller.signal.aborted) return;
+      // GitHub raw responses can use application/octet-stream; supply a PDF MIME type
+      // so the browser displays the document instead of downloading the response.
+      const signature = new TextDecoder().decode(bytes.slice(0, 1024));
+      if (!signature.includes('%PDF-')) throw new Error('Invalid PDF');
+      pdfObjectUrl = URL.createObjectURL(new Blob([bytes], {type: 'application/pdf'}));
+      content.innerHTML = `<iframe class="pdf-preview" title="${escape(file.name)} PDF 预览" src="${pdfObjectUrl}#view=FitH"></iframe><p class="muted">若浏览器未显示文档，可<a class="text-link" href="${pdfObjectUrl}" target="_blank" rel="noopener noreferrer">在新标签页打开 PDF ↗</a>。</p>`;
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      content.innerHTML = `<p role="alert">PDF 加载失败，请检查网络后重试。</p><button class="primary-button" data-preview="${escape(file.path)}">重新加载</button>`;
+    }
+  }
   function openPreview(path) {
     const file = fileMap.get(path);
     if (!file) return;
     if (markdownFiles.has(path)) { openMarkdown(path); return; }
     const dialog = $('#preview-dialog');
+    clearPdfPreview();
+    dialog.classList.toggle('pdf-dialog', file.type === 'PDF');
     $('#preview-title').textContent = file.name;
     const raw = fileUrl(path, true);
     const github = fileUrl(path);
+    $('#preview-download').href = raw;
+    $('#preview-github').href = github;
+    if (file.type === 'PDF') {
+      if (!dialog.open) openDialog(dialog);
+      loadPdfPreview(file);
+      return;
+    }
     const office = officeTypes.has(file.type);
     const previewUrl = office ? `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(raw)}` : github;
     $('#preview-content').innerHTML = imageTypes.has(file.type)
       ? `<img class="preview-image" src="${raw}" alt="${escape(file.name)}">`
-      : `<p>${office ? '使用 Microsoft Office 在线查看器预览此文档。' : file.type === 'PDF' ? '在 GitHub 中打开 PDF 预览。' : '在 GitHub 中查看文件内容；压缩包、可执行文件等格式可能不支持在线预览。'}</p><p class="muted">若文件过大或预览服务无法加载，可下载原文件后查看。</p><a class="primary-button" href="${previewUrl}" target="_blank" rel="noopener noreferrer">${office ? '打开 Office 预览' : '打开 GitHub 预览'} ↗</a>`;
+      : `<p>${office ? '使用 Microsoft Office 在线查看器预览此文档。' : '在 GitHub 中查看文件内容；压缩包、可执行文件等格式可能不支持在线预览。'}</p><p class="muted">若文件过大或预览服务无法加载，可下载原文件后查看。</p><a class="primary-button" href="${previewUrl}" target="_blank" rel="noopener noreferrer">${office ? '打开 Office 预览' : '打开 GitHub 预览'} ↗</a>`;
     $('#preview-download').href = raw;
     $('#preview-github').href = github;
     const image = $('#preview-content img');
