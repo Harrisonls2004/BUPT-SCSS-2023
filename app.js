@@ -288,7 +288,7 @@
   const dialogFocus = new WeakMap();
   function openDialog(dialog) { dialogFocus.set(dialog, document.activeElement); dialog.showModal(); }
   function buildCourseTree(course, files) {
-    const root = {folders: new Map(), files: [], count: 0};
+    const root = {path: course.id, folders: new Map(), files: [], count: 0};
     const prefix = `${course.id}/`;
     for (const file of files) {
       const relative = file.path.startsWith(prefix) ? file.path.slice(prefix.length) : file.name;
@@ -296,7 +296,7 @@
       let node = root;
       node.count += 1;
       for (const name of parts.slice(0, -1)) {
-        if (!node.folders.has(name)) node.folders.set(name, {folders: new Map(), files: [], count: 0});
+        if (!node.folders.has(name)) node.folders.set(name, {path: `${node.path}/${name}`, folders: new Map(), files: [], count: 0});
         node = node.folders.get(name);
         node.count += 1;
       }
@@ -307,10 +307,63 @@
   function renderCourseTree(node) {
     const byName = (a, b) => a.localeCompare(b, 'zh-CN', {numeric: true});
     const folders = [...node.folders].sort(([a], [b]) => byName(a, b)).map(([name, child]) =>
-      `<details class="resource-folder"><summary><svg class="folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg><span class="folder-name">${escape(name)}</span><span class="folder-count">${child.count} 份资料</span></summary><div class="folder-contents">${renderCourseTree(child)}</div></details>`
+      `<details class="resource-folder"><summary><svg class="folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg><span class="folder-name">${escape(name)}</span><span class="folder-count">${child.count} 份资料</span><button class="folder-download" data-download-folder="${escape(child.path)}" aria-label="下载文件夹 ${escape(name)}">下载 ZIP ↓</button></summary><div class="folder-contents">${renderCourseTree(child)}</div></details>`
     ).join('');
     const files = [...node.files].sort((a, b) => byName(a.name, b.name)).map(fileRow).join('');
     return folders + (files ? `<div class="file-list">${files}</div>` : '');
+  }
+  let folderDownloadController = null;
+  let folderDownloadUrl = null;
+  function clearFolderDownload() {
+    if (folderDownloadController) folderDownloadController.abort();
+    folderDownloadController = null;
+    if (folderDownloadUrl) URL.revokeObjectURL(folderDownloadUrl);
+    folderDownloadUrl = null;
+    $('#folder-download-save').removeAttribute('href');
+  }
+  $('#folder-download-dialog').addEventListener('close', clearFolderDownload);
+  async function downloadFolder(folder) {
+    clearFolderDownload();
+    const controller = new AbortController();
+    folderDownloadController = controller;
+    const files = data.files.filter((file) => file.path.startsWith(`${folder}/`));
+    const name = folder.split('/').pop();
+    const dialog = $('#folder-download-dialog');
+    const status = $('#folder-download-status');
+    const progress = $('#folder-download-progress');
+    const save = $('#folder-download-save');
+    const retry = $('#folder-download-retry');
+    $('#folder-download-title').textContent = `下载文件夹：${name}`;
+    status.textContent = '正在准备 ZIP……';
+    progress.hidden = false;
+    progress.max = files.length || 1;
+    progress.value = 0;
+    save.hidden = true;
+    retry.hidden = true;
+    retry.dataset.downloadFolder = folder;
+    if (!dialog.open) openDialog(dialog);
+    try {
+      const blob = await window.createFolderZip(files, folder, {
+        signal: controller.signal,
+        fetchFile: (file, signal) => fetch(fileUrl(file.path, true), {signal}),
+        onProgress: ({completed, total, received, name: filename}) => {
+          progress.value = completed;
+          status.textContent = `已读取 ${completed} / ${total} 个文件 · ${formatSize(received)} · ${filename}`;
+        },
+      });
+      if (controller.signal.aborted) return;
+      folderDownloadUrl = URL.createObjectURL(blob);
+      save.href = folderDownloadUrl;
+      save.download = `${name}.zip`;
+      save.hidden = false;
+      status.textContent = `打包完成，共 ${files.length} 个文件（${formatSize(blob.size)}），已保留子文件夹结构。若下载未自动开始，请点击保存 ZIP。`;
+      save.click();
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      status.textContent = error instanceof TypeError ? '网络连接失败，请检查网络后重试。' : error.message;
+      progress.hidden = true;
+      retry.hidden = false;
+    }
   }
   function openCourse(id) {
     const course = courseMap.get(id);
@@ -332,6 +385,7 @@
     if (button.hasAttribute('data-markdown')) { event.preventDefault(); openMarkdown(button.dataset.markdown); }
     if (button.hasAttribute('data-query')) navigate({q:button.dataset.query,semester:'',course:'',category:'',type:'',mode:'courses'});
     if (button.hasAttribute('data-course')) openCourse(button.dataset.course);
+    if (button.hasAttribute('data-download-folder')) { event.preventDefault(); downloadFolder(button.dataset.downloadFolder); }
     if (button.hasAttribute('data-folders')) {
       $('#course-detail').querySelectorAll('.resource-folder').forEach((folder) => { folder.open = button.dataset.folders === 'expand'; });
     }
