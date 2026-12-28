@@ -19,7 +19,7 @@ def snapshot():
         ['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'],
         cwd=build_site.ROOT,
     ).decode().split('\0')
-    watched = {build_site.ROOT / p for p in paths if p and Path(p).parts[0] in build_site.SEMESTERS}
+    watched = {build_site.ROOT / p for p in paths if p and Path(p).parts[0] in build_site.RESOURCE_ROOTS}
     watched.update(build_site.ROOT / p for p in ['site/app.js', 'site/styles.css', 'site/index.html'])
     return tuple(sorted((str(p), p.stat().st_mtime_ns, p.stat().st_size) for p in watched if p.is_file()))
 

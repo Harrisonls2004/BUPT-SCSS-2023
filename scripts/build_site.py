@@ -9,6 +9,8 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 SEMESTERS = ['大一上-第1学期', '大一下-第2学期', '大二上-第3学期', '大二下-第4学期', '大三上-第5学期', '大三下-第6学期', '小学期', '英语体育公选课']
+PLAN_ROOT = '各年级培养方案'
+RESOURCE_ROOTS = [*SEMESTERS, PLAN_ROOT]
 IGNORED = {'.DS_Store', '.gitkeep'}
 BINARY = {'.exe', '.out', '.o', '.obj', '.pyc', '.class', '.dll', '.so', '.bpl'}
 
@@ -32,23 +34,23 @@ def build():
     files = []
     for relative in sorted(set(filter(None, paths))):
         parts = Path(relative).parts
-        if len(parts) < 2 or parts[0] not in SEMESTERS or (parts[0] != '英语体育公选课' and len(parts) < 3):
+        if len(parts) < 2 or parts[0] not in RESOURCE_ROOTS or (parts[0] not in {'英语体育公选课', PLAN_ROOT} and len(parts) < 3):
             continue
         path = ROOT / relative
         if path.name in IGNORED or path.suffix.lower() in BINARY or not path.is_file() or any(p.startswith('.') or p in {'__pycache__', 'node_modules'} for p in parts):
             continue
         guide = parts[0] == '英语体育公选课'
-        guide_root = guide and len(parts) == 2
+        guide_root = (guide or parts[0] == PLAN_ROOT) and len(parts) == 2
         key = parts[0] if guide_root else '/'.join(parts[:2])
         course = courses.setdefault(key, {'id': key, 'name': parts[0] if guide_root else parts[1], 'semester': parts[0], 'overview': '', 'overviewPath': '', 'count': 0})
         if len(parts) == (2 if guide_root else 3) and path.name.lower() == 'readme.md':
             course['overviewPath'] = relative
             course['overview'] = path.read_text(encoding='utf-8', errors='replace')
-        files.append({'path': relative, 'name': path.name, 'course': key, 'semester': parts[0], 'category': category('/'.join(parts[2:])), 'type': path.suffix[1:].upper() or 'FILE', 'size': path.stat().st_size, 'updated': updated.get(relative, updated.get('英语体育公选课.md', '') if guide_root else '')})
+        files.append({'path': relative, 'name': path.name, 'course': key, 'semester': parts[0], 'category': '培养方案' if parts[0] == PLAN_ROOT else category('/'.join(parts[2:])), 'type': path.suffix[1:].upper() or 'FILE', 'size': path.stat().st_size, 'updated': updated.get(relative, updated.get('英语体育公选课.md', '') if guide_root else '')})
         if path.suffix.lower() == '.md':
             files[-1]['markdown'] = path.read_text(encoding='utf-8', errors='replace')
         course['count'] += 1
-    data = {'repository': os.environ.get('GITHUB_REPOSITORY', 'Harrisonls2004/BUPT-SCSS-2023'), 'branch': 'main', 'semesters': SEMESTERS, 'courses': list(courses.values()), 'files': files}
+    data = {'repository': os.environ.get('GITHUB_REPOSITORY', 'Harrisonls2004/BUPT-SCSS-2023'), 'branch': 'main', 'semesters': RESOURCE_ROOTS, 'courses': list(courses.values()), 'files': files}
     destination = ROOT / 'site' / 'data.js'
     output = 'window.COURSE_DATA = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     if not destination.exists() or destination.read_text(encoding='utf-8') != output:
