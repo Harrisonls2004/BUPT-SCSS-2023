@@ -89,9 +89,33 @@
   function iconColor(type) { return type === 'PDF' ? 'red' : ['DOC','DOCX'].includes(type) ? 'blue' : ['PPT','PPTX'].includes(type) ? 'orange' : ['XLS','XLSX'].includes(type) ? 'green' : ['PNG','JPG','JPEG','GIF'].includes(type) ? 'cyan' : ''; }
   function fileRow(file) {
     const course = courseMap.get(file.course);
-    return `<article class="file-row"><span class="file-badge ${iconColor(file.type)}">${escape(file.type.slice(0, 7))}</span><div class="file-info"><h3>${escape(file.name)}</h3><p>${escape(course.name)} · ${shortSemester(file.semester)} · ${file.category} · ${formatSize(file.size)}</p></div><div class="file-actions">${markdownFiles.has(file.path) ? `<button data-markdown="${escape(file.path)}">阅读文档</button>` : ''}<a href="${fileUrl(file.path)}" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 ${escape(file.name)}">GitHub ↗</a><a href="${fileUrl(file.path, true)}" target="_blank" rel="noopener noreferrer" aria-label="打开原文件 ${escape(file.name)}">原文件 ↓</a></div></article>`;
+    return `<article class="file-row"><span class="file-badge ${iconColor(file.type)}">${escape(file.type.slice(0, 7))}</span><div class="file-info"><h3>${escape(file.name)}</h3><p>${escape(course.name)} · ${shortSemester(file.semester)} · ${file.category} · ${formatSize(file.size)}</p></div><div class="file-actions"><button data-preview="${escape(file.path)}" aria-label="预览 ${escape(file.name)}">预览</button><a href="${fileUrl(file.path)}" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 ${escape(file.name)}">GitHub ↗</a><a href="${fileUrl(file.path, true)}" target="_blank" rel="noopener noreferrer" aria-label="打开原文件 ${escape(file.name)}">原文件 ↓</a></div></article>`;
   }
   $('#plan-files').innerHTML = data.files.filter((file) => file.semester === planRoot).sort((a, b) => b.name.localeCompare(a.name, 'zh-CN')).map(fileRow).join('');
+  const fileMap = new Map(data.files.map((file) => [file.path, file]));
+  const imageTypes = new Set(['PNG', 'JPG', 'JPEG', 'GIF', 'WEBP', 'AVIF', 'BMP', 'SVG']);
+  const officeTypes = new Set(['DOC', 'DOCX', 'PPT', 'PPTX', 'XLS', 'XLSX']);
+  function openPreview(path) {
+    const file = fileMap.get(path);
+    if (!file) return;
+    if (markdownFiles.has(path)) { openMarkdown(path); return; }
+    const dialog = $('#preview-dialog');
+    $('#preview-title').textContent = file.name;
+    const raw = fileUrl(path, true);
+    const github = fileUrl(path);
+    const office = officeTypes.has(file.type);
+    const previewUrl = office ? `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(raw)}` : github;
+    $('#preview-content').innerHTML = imageTypes.has(file.type)
+      ? `<img class="preview-image" src="${raw}" alt="${escape(file.name)}">`
+      : `<p>${office ? '使用 Microsoft Office 在线查看器预览此文档。' : file.type === 'PDF' ? '在 GitHub 中打开 PDF 预览。' : '在 GitHub 中查看文件内容；压缩包、可执行文件等格式可能不支持在线预览。'}</p><p class="muted">若文件过大或预览服务无法加载，可下载原文件后查看。</p><a class="primary-button" href="${previewUrl}" target="_blank" rel="noopener noreferrer">${office ? '打开 Office 预览' : '打开 GitHub 预览'} ↗</a>`;
+    $('#preview-download').href = raw;
+    $('#preview-github').href = github;
+    const image = $('#preview-content img');
+    if (image) image.addEventListener('error', () => {
+      $('#preview-content').textContent = '图片暂时无法加载，请通过下方 GitHub 链接查看，或下载原文件。';
+    }, {once: true});
+    openDialog(dialog);
+  }
   const byLatest = (a, b) => (b.updated || '').localeCompare(a.updated || '') || a.path.localeCompare(b.path, 'zh-CN');
   function renderResults() {
     const files = filteredFiles().sort(state.sort === 'name' ? (a, b) => a.name.localeCompare(b.name, 'zh-CN') : state.sort === 'size' ? (a, b) => b.size - a.size : byLatest);
@@ -165,6 +189,7 @@
       navigate({semester:button.dataset.semester,q:'',course:'',category:'',type:'',mode:'courses'});
     }
     if (button.hasAttribute('data-filter-semester')) navigate({semester:button.dataset.filterSemester,course:''});
+    if (button.hasAttribute('data-preview')) { openPreview(button.dataset.preview); }
     if (button.hasAttribute('data-markdown')) { event.preventDefault(); openMarkdown(button.dataset.markdown); }
     if (button.hasAttribute('data-query')) navigate({q:button.dataset.query,semester:'',course:'',category:'',type:'',mode:'courses'});
     if (button.hasAttribute('data-course')) openCourse(button.dataset.course);

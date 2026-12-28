@@ -16,3 +16,5 @@
 
 /* Readable inputs and room for larger labels on narrow screens. */
 .hero-search input,.library-search input,.filters>select{font-size:16px}.results-header{flex-wrap:wrap;row-gap:12px}.file-actions{flex-wrap:wrap}.resource-summary>div{grid-template-columns:110px minmax(0,1fr)}.markdown-body table.course-facts{font-size:16px}.markdown-body .course-facts col:first-child{width:100px}.markdown-body .course-facts col:nth-child(2){width:145px}.markdown-body .course-facts tbody th{font-size:15px}@media(max-width:720px){.resource-summary>div{grid-template-columns:100px minmax(0,1fr)}.markdown-body table.course-facts{font-size:15px}.markdown-body .course-facts col:first-child{width:88px}.markdown-body .course-facts col:nth-child(2){width:125px}.results-header label{flex-wrap:wrap}.header .nav nav{gap:8px;font-size:16px}.search-hints{flex-wrap:wrap}.footer>a:last-child{font-size:13px}}
+
+#preview-title{overflow-wrap:anywhere}#preview-content{margin-block:20px}#preview-content p{margin-bottom:16px}.preview-image{display:block;max-width:100%;max-height:65vh;object-fit:contain;margin-inline:auto}.preview-actions{display:flex;flex-wrap:wrap;gap:20px}
