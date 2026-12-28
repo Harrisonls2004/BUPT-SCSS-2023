@@ -7,12 +7,14 @@
   <meta name="theme-color" content="#245ac5">
   <title>BUPT 学习资料库 · 网安 2023</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=52bcf99c839d">
+  <link rel="stylesheet" href="styles.css?v=6e0e046233fa">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('bupt-theme') || 'light'; } catch {}</script>
   <script src="data.js?v=c6541ae0d746" defer></script>
   <script src="vendor/marked.umd.js" defer></script>
   <script src="vendor/purify.min.js" defer></script>
-  <script src="app.js?v=629250a9173c" defer></script>
+  <script src="vendor/fflate-0.8.4.min.js" defer></script>
+  <script src="folder-download.js?v=f0872b5246d2" defer></script>
+  <script src="app.js?v=89a98a26f453" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到主要内容</a>
@@ -83,6 +85,7 @@
 </main>
 <footer class="container footer"><a class="brand" href="#home"><span class="brand-icon">B.</span><span>BUPT <b>学习资料库</b></span></a><span>课程资料与学习经验 · 免费共享</span><a data-repo target="_blank" rel="noopener noreferrer">在 GitHub 上查看 ↗</a></footer>
 <dialog id="course-dialog"><div class="dialog-top"><span class="eyebrow">COURSE COLLECTION</span><button class="icon-button" data-close aria-label="关闭">✕</button></div><div id="course-detail"></div></dialog>
+<dialog id="folder-download-dialog" aria-labelledby="folder-download-title"><div class="dialog-top"><span class="eyebrow">FOLDER DOWNLOAD</span><button class="icon-button" data-close aria-label="关闭并取消下载">✕</button></div><h2 id="folder-download-title"></h2><p id="folder-download-status" role="status" aria-live="polite"></p><progress id="folder-download-progress" aria-label="文件夹打包进度" max="1" value="0"></progress><div class="preview-actions"><a class="primary-button" id="folder-download-save" hidden>保存 ZIP ↓</a><button class="primary-button" id="folder-download-retry" hidden>重试</button><button class="text-link" data-close>关闭 / 取消</button></div></dialog>
 <dialog id="preview-dialog" aria-labelledby="preview-title"><div class="dialog-top"><span class="eyebrow">FILE PREVIEW</span><button class="icon-button" data-close aria-label="关闭">✕</button></div><h2 id="preview-title"></h2><div id="preview-content"></div><div class="preview-actions"><a id="preview-github" class="text-link" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a id="preview-download" class="text-link" target="_blank" rel="noopener noreferrer">原文件 ↓</a></div></dialog>
 <dialog id="markdown-dialog"><div class="dialog-top"><span class="eyebrow">DOCUMENT READER</span><button class="icon-button" data-close aria-label="关闭">✕</button></div><h2 id="markdown-title"></h2><div class="markdown-body" id="markdown-content"></div></dialog>
 <dialog id="contribute-dialog"><div class="dialog-top"><span class="eyebrow">SHARE YOUR KNOWLEDGE</span><button class="icon-button" data-close aria-label="关闭">✕</button></div><h2>一起把资料库变得更好</h2><ol class="steps"><li><strong>Fork 本仓库</strong><p>在 GitHub 创建自己的仓库副本。</p></li><li><strong>放入对应的学期 / 课程目录</strong><p>请使用清晰的文件名，注明资料来源。提交前移除个人隐私信息，并确认有权分享。</p></li><li><strong>提交 Pull Request</strong><p>说明补充的内容；需要署名时，请在说明中注明。</p></li></ol><a class="primary-button" data-repo target="_blank" rel="noopener noreferrer">前往 GitHub 仓库 ↗</a></dialog>

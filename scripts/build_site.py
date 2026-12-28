@@ -58,7 +58,7 @@ def build():
     # Content versions keep a refreshed page from loading a previous data or UI bundle.
     index = ROOT / 'site' / 'index.html'
     html = index.read_text(encoding='utf-8')
-    for asset in ['data.js', 'app.js', 'styles.css']:
+    for asset in ['data.js', 'app.js', 'folder-download.js', 'styles.css']:
         version = hashlib.sha256((ROOT / 'site' / asset).read_bytes()).hexdigest()[:12]
         html = re.sub(r'([\"\'])' + re.escape(asset) + r'(?:\?v=[a-f0-9]+)?\1',
                       lambda match: match[1] + asset + '?v=' + version + match[1], html)
