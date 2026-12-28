@@ -287,11 +287,37 @@
   }
   const dialogFocus = new WeakMap();
   function openDialog(dialog) { dialogFocus.set(dialog, document.activeElement); dialog.showModal(); }
+  function buildCourseTree(course, files) {
+    const root = {folders: new Map(), files: [], count: 0};
+    const prefix = `${course.id}/`;
+    for (const file of files) {
+      const relative = file.path.startsWith(prefix) ? file.path.slice(prefix.length) : file.name;
+      const parts = relative.split('/');
+      let node = root;
+      node.count += 1;
+      for (const name of parts.slice(0, -1)) {
+        if (!node.folders.has(name)) node.folders.set(name, {folders: new Map(), files: [], count: 0});
+        node = node.folders.get(name);
+        node.count += 1;
+      }
+      node.files.push(file);
+    }
+    return root;
+  }
+  function renderCourseTree(node) {
+    const byName = (a, b) => a.localeCompare(b, 'zh-CN', {numeric: true});
+    const folders = [...node.folders].sort(([a], [b]) => byName(a, b)).map(([name, child]) =>
+      `<details class="resource-folder"><summary><svg class="folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg><span class="folder-name">${escape(name)}</span><span class="folder-count">${child.count} 份资料</span></summary><div class="folder-contents">${renderCourseTree(child)}</div></details>`
+    ).join('');
+    const files = [...node.files].sort((a, b) => byName(a.name, b.name)).map(fileRow).join('');
+    return folders + (files ? `<div class="file-list">${files}</div>` : '');
+  }
   function openCourse(id) {
     const course = courseMap.get(id);
     if (!course) return;
     const files = data.files.filter((file) => file.course === id);
-    $('#course-detail').innerHTML = `<h2>${escape(course.name)}</h2><p class="dialog-meta">${shortSemester(course.semester)} · ${course.count} 份资料</p>${course.overview ? '<h3>课程介绍与学习经验</h3><div class="overview markdown-body"></div>' : ''}<div class="dialog-files-title"><h3>${course.semester === planRoot ? '培养方案' : '课程资料'} · 前 ${Math.min(files.length, 30)} 份</h3><a class="text-link" href="${libraryLink({q: '', semester: course.semester, course: course.id, category: '', type: '', mode: 'list', page: 1})}" data-dismiss>查看全部资料与筛选 ↗</a></div><div class="file-list">${files.slice(0, 30).map(fileRow).join('')}</div>`;
+    const tree = buildCourseTree(course, files);
+    $('#course-detail').innerHTML = `<h2>${escape(course.name)}</h2><p class="dialog-meta">${shortSemester(course.semester)} · ${course.count} 份资料</p>${course.overview ? '<h3>课程介绍与学习经验</h3><div class="overview markdown-body"></div>' : ''}<div class="dialog-files-title"><h3>${course.semester === planRoot ? '培养方案' : '课程资料'} · ${files.length} 份</h3><a class="text-link" href="${libraryLink({q: '', semester: course.semester, course: course.id, category: '', type: '', mode: 'list', page: 1})}" data-dismiss>查看全部资料与筛选 ↗</a></div>${tree.folders.size ? '<div class="folder-toolbar"><span>按原始文件夹整理，点击文件夹展开</span><div><button data-folders="expand">全部展开</button><button data-folders="collapse">全部收起</button></div></div>' : ''}<div class="course-file-tree">${renderCourseTree(tree) || '<p class="muted">暂无资料</p>'}</div>`;
     if (course.overview) renderMarkdown($('#course-detail .overview'), course.overview, course.overviewPath || `${course.id}/README.md`);
     openDialog($('#course-dialog'));
   }
@@ -306,6 +332,9 @@
     if (button.hasAttribute('data-markdown')) { event.preventDefault(); openMarkdown(button.dataset.markdown); }
     if (button.hasAttribute('data-query')) navigate({q:button.dataset.query,semester:'',course:'',category:'',type:'',mode:'courses'});
     if (button.hasAttribute('data-course')) openCourse(button.dataset.course);
+    if (button.hasAttribute('data-folders')) {
+      $('#course-detail').querySelectorAll('.resource-folder').forEach((folder) => { folder.open = button.dataset.folders === 'expand'; });
+    }
     if (button.hasAttribute('data-page')) { navigate({page:Number(button.dataset.page)}); }
     if (button.hasAttribute('data-reset') || button.id === 'reset') navigate({q:'',semester:'',course:'',category:'',type:'',mode:'courses',sort:'latest'});
     if (button.hasAttribute('data-close') || button.hasAttribute('data-dismiss')) button.closest('dialog').close();
