@@ -1,6 +1,8 @@
 (() => {
   'use strict';
   const data = window.COURSE_DATA;
+  const planRoot = '各年级培养方案';
+  const semesters = data.semesters.filter((name) => name !== planRoot);
   const $ = (selector) => document.querySelector(selector);
   const escape = (text) => String(text).replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const shortSemester = (name) => name.split('-')[0];
@@ -13,13 +15,13 @@
   document.querySelectorAll('[data-repo]').forEach((link) => { link.href = repo; });
   document.querySelectorAll('[data-issues]').forEach((link) => { link.href = `${repo}/issues`; });
   const totalSize = data.files.reduce((sum, file) => sum + file.size, 0);
-  $('#stats').innerHTML = [[data.semesters.filter((semester) => semester !== '英语体育公选课').length, '个学期 · 持续积累'], [data.courses.length, '门课程与选课指南'], [data.files.length.toLocaleString(), '份资料 · 开放共享'], [formatSize(totalSize), '学习资源 · 共同建设']].map(([number, label]) => `<div class="stat"><strong>${number}</strong><span>${label}</span></div>`).join('');
-  $('#semester-grid').innerHTML = data.semesters.map((semester, index) => {
+  $('#stats').innerHTML = [[semesters.filter((semester) => semester !== '英语体育公选课').length, '个学期 · 持续积累'], [data.courses.filter((course) => course.semester !== planRoot).length, '门课程与选课指南'], [data.files.length.toLocaleString(), '份资料 · 开放共享'], [formatSize(totalSize), '学习资源 · 共同建设']].map(([number, label]) => `<div class="stat"><strong>${number}</strong><span>${label}</span></div>`).join('');
+  $('#semester-grid').innerHTML = semesters.map((semester, index) => {
     const courses = data.courses.filter((course) => course.semester === semester);
-    return `<button class="semester-card" data-semester="${escape(semester)}"><span class="semester-number">${String(index + 1).padStart(2, '0')} / ${semester === '英语体育公选课' ? 'GUIDE' : index === 6 ? 'PRACTICE' : 'SEMESTER'}</span><span class="arrow">↗</span><h3>${shortSemester(semester)}</h3><p>${semester === '英语体育公选课' ? '英语、体育与公选课选课经验' : `${courses.length} 门课程 · ${courses.reduce((sum, course) => sum + course.count, 0)} 份资料`}</p></button>`;
+    return `<button class="semester-card" data-semester="${escape(semester)}"><span class="semester-number">${String(index + 1).padStart(2, '0')} / ${semester === '英语体育公选课' ? 'GUIDE' : index === 6 ? 'PRACTICE' : 'SEMESTER'}</span><span class="arrow">↗</span><h3>${shortSemester(semester)}</h3><p>${semester === '英语体育公选课' ? '英语、体育与公选课选课经验' : `${courses.filter((course) => course.semester !== planRoot).length} 门课程${courses.some((course) => course.semester === planRoot) ? ' · 培养方案' : ''} · ${courses.reduce((sum, course) => sum + course.count, 0)} 份资料`}</p></button>`;
   }).join('');
   function courseCard(course, count = course.count) {
-    return `<button class="course-card" data-course="${escape(course.id)}"><span class="course-icon" aria-hidden="true">${course.name.includes('数学') ? '∑' : '{ }'}</span><div><small>${shortSemester(course.semester)}</small><h3>${escape(course.name)}</h3><p>${count} 份资料 ${course.overview ? '· 含课程介绍与学习经验' : '· 课程学习资料合集'}</p></div><span class="arrow" aria-hidden="true">↗</span></button>`;
+    return `<button class="course-card" data-course="${escape(course.id)}"><span class="course-icon" aria-hidden="true">${course.name.includes('数学') ? '∑' : '{ }'}</span><div><small>${shortSemester(course.semester)}</small><h3>${escape(course.name)}</h3><p>${count} 份资料 ${course.semester === planRoot ? '· 按入学年级查阅' : course.overview ? '· 含课程介绍与学习经验' : '· 课程学习资料合集'}</p></div><span class="arrow" aria-hidden="true">↗</span></button>`;
   }
   const featuredNames = ['数据结构', '操作系统', '计算机网络', '现代密码学', '高等数学A上', '编译原理与技术'];
   $('#featured-courses').innerHTML = featuredNames.map((name) => data.courses.find((course) => course.name === name)).filter(Boolean).map((course) => courseCard(course)).join('');
@@ -89,6 +91,7 @@
     const course = courseMap.get(file.course);
     return `<article class="file-row"><span class="file-badge ${iconColor(file.type)}">${escape(file.type.slice(0, 7))}</span><div class="file-info"><h3>${escape(file.name)}</h3><p>${escape(course.name)} · ${shortSemester(file.semester)} · ${file.category} · ${formatSize(file.size)}</p></div><div class="file-actions">${markdownFiles.has(file.path) ? `<button data-markdown="${escape(file.path)}">阅读文档</button>` : ''}<a href="${fileUrl(file.path)}" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看 ${escape(file.name)}">GitHub ↗</a><a href="${fileUrl(file.path, true)}" target="_blank" rel="noopener noreferrer" aria-label="打开原文件 ${escape(file.name)}">原文件 ↓</a></div></article>`;
   }
+  $('#plan-files').innerHTML = data.files.filter((file) => file.semester === planRoot).sort((a, b) => b.name.localeCompare(a.name, 'zh-CN')).map(fileRow).join('');
   const byLatest = (a, b) => (b.updated || '').localeCompare(a.updated || '') || a.path.localeCompare(b.path, 'zh-CN');
   function renderResults() {
     const files = filteredFiles().sort(state.sort === 'name' ? (a, b) => a.name.localeCompare(b.name, 'zh-CN') : state.sort === 'size' ? (a, b) => b.size - a.size : byLatest);
@@ -98,7 +101,7 @@
     const items = state.mode === 'courses' ? courses : files;
     const pages = Math.max(1, Math.ceil(items.length / pageSize));
     state.page = Math.min(pages, Math.max(1, state.page));
-    $('#result-count').textContent = `${courses.length} 门课程 · ${files.length.toLocaleString()} 份资料${state.q ? ` · “${state.q}”` : ''}`;
+    $('#result-count').textContent = `${courses.filter((course) => course.semester !== planRoot).length} 门课程${courses.some((course) => course.semester === planRoot) ? ' · 培养方案' : ''} · ${files.length.toLocaleString()} 份资料${state.q ? ` · “${state.q}”` : ''}`;
     $('#query').value = state.q;
     $('#category').value = state.category;
     $('#file-type').value = state.type;
@@ -151,7 +154,7 @@
     const course = courseMap.get(id);
     if (!course) return;
     const files = data.files.filter((file) => file.course === id);
-    $('#course-detail').innerHTML = `<h2>${escape(course.name)}</h2><p class="dialog-meta">${shortSemester(course.semester)} · ${course.count} 份资料</p>${course.overview ? '<h3>课程介绍与学习经验</h3><div class="overview markdown-body"></div>' : ''}<div class="dialog-files-title"><h3>课程资料 · 前 ${Math.min(files.length, 30)} 份</h3><a class="text-link" href="${libraryLink({q: '', semester: course.semester, course: course.id, category: '', type: '', mode: 'list', page: 1})}" data-dismiss>查看全部资料与筛选 ↗</a></div><div class="file-list">${files.slice(0, 30).map(fileRow).join('')}</div>`;
+    $('#course-detail').innerHTML = `<h2>${escape(course.name)}</h2><p class="dialog-meta">${shortSemester(course.semester)} · ${course.count} 份资料</p>${course.overview ? '<h3>课程介绍与学习经验</h3><div class="overview markdown-body"></div>' : ''}<div class="dialog-files-title"><h3>${course.semester === planRoot ? '培养方案' : '课程资料'} · 前 ${Math.min(files.length, 30)} 份</h3><a class="text-link" href="${libraryLink({q: '', semester: course.semester, course: course.id, category: '', type: '', mode: 'list', page: 1})}" data-dismiss>查看全部资料与筛选 ↗</a></div><div class="file-list">${files.slice(0, 30).map(fileRow).join('')}</div>`;
     if (course.overview) renderMarkdown($('#course-detail .overview'), course.overview, course.overviewPath || `${course.id}/README.md`);
     openDialog($('#course-dialog'));
   }
