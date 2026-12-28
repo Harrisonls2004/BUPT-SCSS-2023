@@ -20,3 +20,8 @@
 #preview-title{overflow-wrap:anywhere}#preview-content{margin-block:20px}#preview-content p{margin-bottom:16px}.preview-image{display:block;max-width:100%;max-height:65vh;object-fit:contain;margin-inline:auto}.preview-actions{display:flex;flex-wrap:wrap;gap:20px}
 
 #preview-dialog.pdf-dialog{width:min(1200px,96vw);max-width:96vw}.pdf-preview{display:block;width:100%;height:70vh;height:70dvh;border:1px solid var(--line);background:#fff}#preview-content .pdf-preview+p{margin-top:12px;margin-bottom:0;font-size:14px}@media(max-width:720px){#preview-dialog.pdf-dialog{padding:14px}.pdf-preview{height:65vh;height:65dvh}}
+
+/* Subject-specific course icons share a consistent line weight and muted palette. */
+.course-icon svg{width:26px;height:26px}.library-results .course-icon svg{width:22px;height:22px}
+.course-icon[data-tone=blue]{color:#285ab0;background:#edf3ff}.course-icon[data-tone=violet]{color:#7050ac;background:#f2edfa}.course-icon[data-tone=teal]{color:#217969;background:#eaf6f1}.course-icon[data-tone=amber]{color:#98651d;background:#fbf3e5}.course-icon[data-tone=rose]{color:#aa4b69;background:#fbeef2}.course-icon[data-tone=slate]{color:#526780;background:#edf1f6}
+html[data-theme=dark] .course-icon[data-tone=blue]{color:#95baff;background:#23334f}html[data-theme=dark] .course-icon[data-tone=violet]{color:#c4abef;background:#322b48}html[data-theme=dark] .course-icon[data-tone=teal]{color:#8bd6bf;background:#203c36}html[data-theme=dark] .course-icon[data-tone=amber]{color:#e7c080;background:#403426}html[data-theme=dark] .course-icon[data-tone=rose]{color:#efa5bb;background:#412b37}html[data-theme=dark] .course-icon[data-tone=slate]{color:#b1c4db;background:#2b3545}
