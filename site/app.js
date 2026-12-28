@@ -20,8 +20,81 @@
     const courses = data.courses.filter((course) => course.semester === semester);
     return `<button class="semester-card" data-semester="${escape(semester)}"><span class="semester-number">${String(index + 1).padStart(2, '0')} / ${semester === '英语体育公选课' ? 'GUIDE' : index === 6 ? 'PRACTICE' : 'SEMESTER'}</span><span class="arrow">↗</span><h3>${shortSemester(semester)}</h3><p>${semester === '英语体育公选课' ? '英语、体育与公选课选课经验' : `${courses.filter((course) => course.semester !== planRoot).length} 门课程${courses.some((course) => course.semester === planRoot) ? ' · 培养方案' : ''} · ${courses.reduce((sum, course) => sum + course.count, 0)} 份资料`}</p></button>`;
   }).join('');
+  // Small, consistent line icons chosen by course subject, with no remote assets.
+  const courseIcons = {
+    book: '<path d="M12 5c-3-2-7-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-2-1-6-1-9 1v15"/>',
+    plan: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 9h6M9 13h6M9 17h4"/>',
+    shield: '<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM8 12l3 3 5-6"/>',
+    history: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M3 3v6h6"/>',
+    heart: '<path d="M20 5c-3-3-6-1-8 1-2-2-5-4-8-1s0 7 8 15c8-8 11-12 8-15Z"/>',
+    flag: '<path d="M5 21V3m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0"/>',
+    matrix: '<path d="M7 3H3v18h4M17 3h4v18h-4M8 8h1m6 0h1m-8 8h1m6 0h1"/>',
+    math: '<path d="M18 4H6l7 8-7 8h12M18 4v3m0 10v3"/>',
+    code: '<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>',
+    atom: '<ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/>',
+    chip: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4M10 10h4v4h-4z"/>',
+    flask: '<path d="M9 3h6m-5 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7 16h10"/>',
+    graph: '<circle cx="5" cy="6" r="3"/><circle cx="19" cy="6" r="3"/><circle cx="12" cy="19" r="3"/><path d="M8 6h8M6 9l4 7m8-7-4 7"/>',
+    browser: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M6 6.5h.1m3 0h.1M8 12l-3 3 3 3m8-6 3 3-3 3"/>',
+    database: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',
+    tree: '<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/>',
+    layers: '<path d="m12 2 10 5-10 5L2 7zm-10 10 10 5 10-5M2 17l10 5 10-5"/>',
+    network: '<rect x="8" y="2" width="8" height="6" rx="1"/><rect x="2" y="16" width="7" height="6" rx="1"/><rect x="15" y="16" width="7" height="6" rx="1"/><path d="M12 8v4H5v4m7-4h7v4"/>',
+    scales: '<path d="M12 3v18m-5 0h10M3 6h18M6 6l-4 8h8zm12 0-4 8h8z"/>',
+    key: '<circle cx="8" cy="8" r="5"/><path d="m12 12 9 9m-3-3 3-3m-6 0 3-3"/>',
+    terminal: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 4 3-4 3m7 1h5"/>',
+    signal: '<path d="M3 7a14 14 0 0 1 18 0M6 11a9 9 0 0 1 12 0m-9 4a4 4 0 0 1 6 0"/><circle cx="12" cy="19" r="1"/>',
+    phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 5h4m-3 14h2"/>',
+    activity: '<rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 12h5l3-5 4 10 3-5h5"/>',
+    chart: '<path d="M3 3v18h18M7 16v-5m5 5V7m5 9v-7"/>',
+    lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v2"/>',
+    spark: '<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3zM20 2v4m-2-2h4"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>',
+    compass: '<circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6z"/>',
+    music: '<path d="M9 18V5l11-3v13M9 9l11-3"/><ellipse cx="6" cy="18" rx="3" ry="3"/><ellipse cx="17" cy="15" rx="3" ry="3"/>',
+    game: '<path d="M7 6h10c4 0 6 13 3 14-2 1-4-4-5-4H9c-1 0-3 5-5 4C1 19 3 6 7 6Z M6 10v5m-2-2.5h4m8-2h.1m2 3h.1"/>',
+    leaf: '<path d="M20 3C7 1 1 9 6 16c7 5 15-1 14-13ZM4 21 16 9"/>',
+  };
+  const courseIconGroups = [
+    ['plan', 'blue', /培养方案/],
+    ['heart', 'rose', /心理/],
+    ['scales', 'amber', /安全法|治理/],
+    ['math', 'violet', /高等数学|信息安全数学/],
+    ['matrix', 'violet', /线性代数/],
+    ['chart', 'violet', /概率|统计|建模/],
+    ['graph', 'violet', /离散|社交网络/],
+    ['tree', 'teal', /数据结构|算法/],
+    ['key', 'amber', /密码/],
+    ['lock', 'amber', /隐私/],
+    ['spark', 'violet', /智能/],
+    ['activity', 'teal', /流量/],
+    ['signal', 'blue', /通信/],
+    ['phone', 'blue', /移动终端/],
+    ['chip', 'slate', /组成|数字逻辑|嵌入式|物联网|工业互联网/],
+    ['terminal', 'slate', /操作系统|汇编|逆向/],
+    ['layers', 'violet', /编译|软件工程/],
+    ['browser', 'blue', /web/i],
+    ['code', 'blue', /程序设计|编程/],
+    ['database', 'teal', /数据库|大数据/],
+    ['network', 'blue', /计算机网络|协议/],
+    ['flask', 'teal', /物理实验|实践|课程设计/],
+    ['atom', 'violet', /物理|理工/],
+    ['chart', 'amber', /金融/],
+    ['shield', 'teal', /安全|网安|军事/],
+    ['history', 'amber', /四史|近现代史/],
+    ['flag', 'rose', /思政|习概|毛概|马原|形势/],
+    ['globe', 'blue', /文化|英语|礼仪/],
+    ['compass', 'violet', /计算理论/],
+    ['game', 'violet', /游戏/],
+    ['music', 'rose', /音乐/],
+    ['leaf', 'teal', /智慧树/],
+  ];
+  function courseIcon(name) {
+    const [icon, tone] = courseIconGroups.find(([, , pattern]) => pattern.test(name)) || ['book', 'slate'];
+    return `<span class="course-icon" data-tone="${tone}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" focusable="false">${courseIcons[icon]}</svg></span>`;
+  }
   function courseCard(course, count = course.count) {
-    return `<button class="course-card" data-course="${escape(course.id)}"><span class="course-icon" aria-hidden="true">${course.name.includes('数学') ? '∑' : '{ }'}</span><div><small>${shortSemester(course.semester)}</small><h3>${escape(course.name)}</h3><p>${count} 份资料 ${course.semester === planRoot ? '· 按入学年级查阅' : course.overview ? '· 含课程介绍与学习经验' : '· 课程学习资料合集'}</p></div><span class="arrow" aria-hidden="true">↗</span></button>`;
+    return `<button class="course-card" data-course="${escape(course.id)}">${courseIcon(course.name)}<div><small>${shortSemester(course.semester)}</small><h3>${escape(course.name)}</h3><p>${count} 份资料 ${course.semester === planRoot ? '· 按入学年级查阅' : course.overview ? '· 含课程介绍与学习经验' : '· 课程学习资料合集'}</p></div><span class="arrow" aria-hidden="true">↗</span></button>`;
   }
   const featuredNames = ['数据结构', '操作系统', '计算机网络', '现代密码学', '高等数学A上', '编译原理与技术'];
   $('#featured-courses').innerHTML = featuredNames.map((name) => data.courses.find((course) => course.name === name)).filter(Boolean).map((course) => courseCard(course)).join('');
