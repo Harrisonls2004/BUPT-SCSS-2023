@@ -401,6 +401,22 @@
     dialog.addEventListener('click', (event) => { if (event.target === dialog) { const rect = dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close(); } });
     dialog.addEventListener('close', () => dialogFocus.get(dialog)?.focus());
   });
+  const guideStorageKey = 'bupt-guide-dismissed-v1';
+  function openGuide() {
+    const dialog = $('#guide-dialog');
+    if (dialog.open) return;
+    openDialog(dialog);
+    if (dialogFocus.get(dialog) === document.body) dialogFocus.set(dialog, $('#guide-open'));
+    $('#guide-title').focus();
+  }
+  function showFirstVisitGuide() {
+    try { if (localStorage.getItem(guideStorageKey) === '1') return; } catch {}
+    openGuide();
+  }
+  $('#guide-open').addEventListener('click', openGuide);
+  $('#guide-dialog').addEventListener('close', () => {
+    try { localStorage.setItem(guideStorageKey, '1'); } catch {}
+  });
   function updateThemeButton() {
     const dark = document.documentElement.dataset.theme === 'dark';
     $('#theme').setAttribute('aria-label', dark ? '切换浅色模式' : '切换深色模式');
@@ -417,4 +433,5 @@
   window.addEventListener('hashchange', route);
   updateThemeButton();
   route();
+  showFirstVisitGuide();
 })();
