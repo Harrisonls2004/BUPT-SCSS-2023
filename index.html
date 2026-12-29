@@ -7,20 +7,20 @@
   <meta name="theme-color" content="#245ac5">
   <title>BUPT 学习资料库 · 网安 2023</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=23cb106f308a">
+  <link rel="stylesheet" href="styles.css?v=402c1216a434">
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('bupt-theme') || 'light'; } catch {}</script>
   <script src="data.js?v=c6541ae0d746" defer></script>
   <script src="vendor/marked.umd.js" defer></script>
   <script src="vendor/purify.min.js" defer></script>
   <script src="vendor/fflate-0.8.4.min.js" defer></script>
   <script src="folder-download.js?v=f0872b5246d2" defer></script>
-  <script src="app.js?v=89a98a26f453" defer></script>
+  <script src="app.js?v=6bf5610f51cf" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到主要内容</a>
 <header class="header"><div class="container nav">
 <a class="brand" href="#home" aria-label="BUPT 学习资料库首页"><span class="brand-icon" aria-hidden="true">B.</span><span>BUPT <b>学习资料库</b><small>SCSS · CLASS OF 2023</small></span></a>
-<nav aria-label="主导航"><a data-nav="home" href="#home">首页</a><a data-nav="library" href="#library">资料大厅</a><a href="#contribute">参与共建</a><a href="#about">关于项目</a></nav>
+<nav aria-label="主导航"><a data-nav="home" href="#home">首页</a><a data-nav="library" href="#library">资料大厅</a><a href="#contribute">参与共建</a><a href="#about">关于项目</a><button id="guide-open" type="button" aria-haspopup="dialog" aria-controls="guide-dialog">使用指南</button></nav>
 <div class="nav-actions"><a class="github-link" data-repo href="https://github.com/Harrisonls2004/BUPT-SCSS-2023" target="_blank" rel="noopener noreferrer">GitHub ↗</a><span class="nav-divider"></span><button class="icon-button" id="theme" aria-label="切换深色模式" title="切换深色模式">◐</button></div>
 </div></header>
 <main id="main">
@@ -150,6 +150,21 @@
 </section>
 </main>
 <footer class="container footer"><a class="brand" href="#home"><span class="brand-icon">B.</span><span>BUPT <b>学习资料库</b></span></a><span>课程资料与学习经验 · 免费共享</span><a data-repo target="_blank" rel="noopener noreferrer">在 GitHub 上查看 ↗</a></footer>
+<dialog id="guide-dialog" aria-labelledby="guide-title" aria-describedby="guide-intro">
+  <div class="dialog-top"><span class="eyebrow">WELCOME TO THE LIBRARY</span><button class="icon-button" data-close aria-label="关闭使用指南">✕</button></div>
+  <h2 id="guide-title" tabindex="-1">欢迎来到北邮网安学习资料库</h2>
+  <p id="guide-intro">这里整理了课程介绍、选课经验、课件、笔记、作业、实验和历年试题，也收录了 2023—2026 级培养方案及课程变化说明。</p>
+  <p class="guide-baseline"><strong>资料以 2023 级培养方案为主。</strong>其他年级的课程可能换了名称或学期，建议先看培养方案改动说明，再按课程名查找资料。</p>
+  <ol class="guide-steps">
+    <li><span class="guide-step-number" aria-hidden="true">01</span><div><h3>找到你要的课程</h3><p>首页按学期浏览，也可以直接搜索课程或文件名。资料大厅支持按课程、资料分类和文件类型筛选。</p></div></li>
+    <li><span class="guide-step-number" aria-hidden="true">02</span><div><h3>先读介绍，再翻文件夹</h3><p>点击课程卡片查看老师、考核方式和学习经验。下方资料保留原文件夹层级，点击展开，也可全部展开。</p></div></li>
+    <li><span class="guide-step-number" aria-hidden="true">03</span><div><h3>在线预览或下载</h3><p>PDF、图片和 Markdown 可在站内预览，Office 文档使用在线查看器。下载单个文件点“原文件”，整份文件夹点“下载 ZIP”（单次最多 512 MB）。</p></div></li>
+    <li><span class="guide-step-number" aria-hidden="true">04</span><div><h3>对照自己的培养方案</h3><p>首页培养方案区域可以查看各年级原文件和改动说明，区分信安、网安的课程调整；实际安排以本人年级、专业的教务通知为准。</p></div></li>
+  </ol>
+  <p class="guide-extra">发现错误或想补充资料，可以通过“参与共建”提交资料或反馈。资料免费共享，禁止商业化使用。</p>
+  <div class="guide-actions"><button class="primary-button" data-close>知道了，开始使用</button><a class="text-link" href="#plan-changes" data-dismiss>先看培养方案变化 ↗</a></div>
+  <p class="guide-footnote">关闭后，此浏览器不再自动弹出；需要时可在顶部“使用指南”重新打开。</p>
+</dialog>
 <dialog id="course-dialog"><div class="dialog-top"><span class="eyebrow">COURSE COLLECTION</span><button class="icon-button" data-close aria-label="关闭">✕</button></div><div id="course-detail"></div></dialog>
 <dialog id="folder-download-dialog" aria-labelledby="folder-download-title"><div class="dialog-top"><span class="eyebrow">FOLDER DOWNLOAD</span><button class="icon-button" data-close aria-label="关闭并取消下载">✕</button></div><h2 id="folder-download-title"></h2><p id="folder-download-status" role="status" aria-live="polite"></p><progress id="folder-download-progress" aria-label="文件夹打包进度" max="1" value="0"></progress><div class="preview-actions"><a class="primary-button" id="folder-download-save" hidden>保存 ZIP ↓</a><button class="primary-button" id="folder-download-retry" hidden>重试</button><button class="text-link" data-close>关闭 / 取消</button></div></dialog>
 <dialog id="preview-dialog" aria-labelledby="preview-title"><div class="dialog-top"><span class="eyebrow">FILE PREVIEW</span><button class="icon-button" data-close aria-label="关闭">✕</button></div><h2 id="preview-title"></h2><div id="preview-content"></div><div class="preview-actions"><a id="preview-github" class="text-link" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a id="preview-download" class="text-link" target="_blank" rel="noopener noreferrer">原文件 ↓</a></div></dialog>
